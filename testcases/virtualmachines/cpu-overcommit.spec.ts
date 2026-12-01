@@ -2,9 +2,16 @@ import { VmsPage } from "@/pageobjects/virtualmachine.po";
 import SettingsPage from "@/pageobjects/settings.po";
 
 import { generateName } from '@/utils/utils';
+import { ImagePage } from "@/pageobjects/image.po";
 
 const vms = new VmsPage();
 const settings = new SettingsPage();
+
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
 
 /**
  * 1. Login

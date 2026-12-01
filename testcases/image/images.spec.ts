@@ -10,39 +10,8 @@ const image = new ImagePage();
 
 describe('Auto setup image from cypress environment', () => {
     it('Auto setup image from cypress environment', () => {
-        const imageEnv = Cypress.env('image');
-        const IMAGE_NAME = Cypress._.toLower(imageEnv.name);
-        const IMAGE_URL = imageEnv.url;
-
-        const value = {
-            name: IMAGE_NAME,
-            url: IMAGE_URL,
-        }
-
         cy.login();
-
-        cy.request({
-            url: `v1/harvester/${HCI.IMAGE}s`,
-            headers: {
-                accept: 'application/json'
-            }
-        }).then(res => {
-            expect(res?.status, 'Check Image list').to.equal(200);
-            const images = res?.body?.data || []
-            const imageFound = images.find((i: any) => i?.spec?.displayName === IMAGE_NAME)
-
-            if (imageFound) {
-                return
-            } else {
-                const namespace = 'default';
-
-                image.goToCreate();
-                image.setNameNsDescription(IMAGE_NAME, namespace);
-                image.setBasics({ url: IMAGE_URL });
-                image.save();
-                image.checkState_without_size({ name: IMAGE_NAME });
-            }
-        })
+        image.ensureEnvImage();
     })
 })
 
@@ -173,12 +142,17 @@ describe('Delete VM with exported image', () => {
     const IMAGE_NAME = generateName('img-exported-image');
     const VM_NAME = generateName('vm-exported-image');
 
+    before(() => {
+        cy.login();
+        image.ensureEnvImage();
+    });
+
     it('Delete VM with exported image', () => {
         cy.login();
 
         const imageEnv = Cypress.env('image');
         const namespace = 'default';
-        // vms.init() lowercases the image name when creating it, so the dropdown
+        // The image is created with a lowercased name, so the dropdown value must be lowercased too
         const volumes = [{
             buttonText: 'Add Volume',
             create: false,
@@ -221,6 +195,11 @@ describe('Delete VM with exported image', () => {
 describe('Update image labels after deleting source VM', () => {
     const IMAGE_NAME = generateName('img-delete-vm');
     const VM_NAME = generateName('vm-delete-vm');
+
+    before(() => {
+        cy.login();
+        image.ensureEnvImage();
+    });
 
     it('Update image labels after deleting source VM', () => {
         cy.login();

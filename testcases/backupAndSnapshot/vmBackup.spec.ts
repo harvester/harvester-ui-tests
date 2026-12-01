@@ -4,10 +4,17 @@ import VMBackup from '@/pageobjects/vmBackup.po';
 import { PageUrl } from "@/constants/constants";
 import SettingsPagePo from "@/pageobjects/settings.po";
 import { generateName } from "@/utils/utils";
+import { ImagePage } from "@/pageobjects/image.po";
 
 const vms = new VmsPage();
 const vmBackups = new VMBackup();
 const settings = new SettingsPagePo();
+
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
 
 describe('VM Backup Validation', () => {
   // Unique names generated once per suite run — shared across all it() blocks

@@ -424,31 +424,7 @@ export class VmsPage extends CruResourcePo {
   }
 
   public init() {
-    cy.intercept('GET', `v1/harvester/${HCI.IMAGE}s*`).as('imageList');
-    image.goToList();
-
-    cy.wait('@imageList').should((res: any) => {
-      expect(res.response?.statusCode, 'Check Image list').to.equal(200);
-      const images = res?.response?.body?.data || []
-
-      const imageEnv = Cypress.env('image');
-
-      const name = Cypress._.toLower(imageEnv.name)
-      const url = imageEnv.url
-      const imageFound = images.find((i: any) => i?.spec?.displayName === name)
-
-      if (imageFound) {
-        return
-      } else {
-        const namespace = 'default';
-
-        image.goToCreate();
-        image.setNameNsDescription(name, namespace);
-        image.setBasics({ url });
-        image.save();
-        image.checkState({ name, namespace });
-      }
-    })
+    image.ensureEnvImage();
   }
 
   public checkState({ name = '', namespace = 'default', state = 'Running' }: { name?: string, namespace?: string, state?: string }) {
