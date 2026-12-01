@@ -1,4 +1,5 @@
 import { VmsPage } from "@/pageobjects/virtualmachine.po";
+import { ImagePage } from "@/pageobjects/image.po";
 
 import { generateName } from '@/utils/utils';
 import { Constants } from "@/constants/constants";
@@ -10,6 +11,8 @@ let hostNodes: Array<{ name: string }> = [];
 
 before(() => {
   cy.login();
+  // Ensure the base image from the cypress environment exists, so this spec can run on its own
+  new ImagePage().ensureEnvImage();
   cy.request({
     method: 'GET',
     url: '/v1/harvester/nodes',

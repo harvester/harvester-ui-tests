@@ -2,10 +2,17 @@ import { VmsPage } from "@/pageobjects/virtualmachine.po";
 import { generateName } from '@/utils/utils';
 import templatePage from "@/pageobjects/template.po";
 import { Constants } from "@/constants/constants";
+import { ImagePage } from "@/pageobjects/image.po";
 
 const vmPO = new VmsPage();
 const templates = new templatePage();
 const constants = new Constants();
+
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
 
 /**
  * 1. Go to Template, create a VM template with Boot in EFI mode selected.

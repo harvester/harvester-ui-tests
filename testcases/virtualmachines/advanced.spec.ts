@@ -2,9 +2,16 @@ import YAML from 'js-yaml'
 import { VmsPage } from "@/pageobjects/virtualmachine.po";
 import { EditYamlPage } from '@/pageobjects/editYaml.po';
 import { generateName, base64Decode } from '@/utils/utils';
+import { ImagePage } from "@/pageobjects/image.po";
 
 const vms = new VmsPage();
 const editYaml = new EditYamlPage();
+
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
 
 describe('Create a new VM and add Enable USB tablet option', () => { 
   beforeEach(() => {
