@@ -2,9 +2,16 @@ import { HCI } from '@/constants/types';
 import { generateName } from '@/utils/utils';
 import templatePage from "@/pageobjects/template.po";
 import { VmsPage } from "@/pageobjects/virtualmachine.po";
+import { ImagePage } from "@/pageobjects/image.po";
 
 const templates = new templatePage();
 const vmPO = new VmsPage();
+
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
 
 /**
  * 1. Login

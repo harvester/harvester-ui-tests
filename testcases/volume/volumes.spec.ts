@@ -10,6 +10,12 @@ const vms = new VmsPage();
 const image = new ImagePage();
 const volumes = new VolumePage();
 
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
+
 /**
   * 1. Create new VM
   * 2. Export volume to image from volumes page

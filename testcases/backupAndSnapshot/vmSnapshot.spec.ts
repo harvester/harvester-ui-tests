@@ -2,9 +2,16 @@ import { onlyOn } from "@cypress/skip-test";
 import { VmsPage } from "@/pageobjects/virtualmachine.po";
 import VMSnapshot from "@/pageobjects/vmSnapshot.po";
 import { PageUrl } from "@/constants/constants";
+import { ImagePage } from "@/pageobjects/image.po";
 
 const vms = new VmsPage();
 const vmsnapshots = new VMSnapshot();
+
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
 
 describe('VM snapshot Form Validation', () => {
   const vmName = 'test';

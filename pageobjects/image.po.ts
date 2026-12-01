@@ -96,6 +96,36 @@ export class ImagePage extends CruResourcePo {
     this.censorInColumn(name, 3, namespace, 4, progress, 7, { timeout: constants.timeout.downloadTimeout });
   }
 
+  /**
+   * Idempotent setup: make sure the base image from `Cypress.env('image')` exists.
+   * Call from `before()` in any suite that selects this image (e.g. in the VM volume dropdown).
+   * Requires an active session (call `cy.login()` first). No-op if the image already exists.
+   */
+  public ensureEnvImage() {
+    const imageEnv = Cypress.env('image');
+    const name = Cypress._.toLower(imageEnv.name);
+    const url = imageEnv.url;
+    const namespace = 'default';
+
+    cy.request({
+      url: `v1/harvester/${HCI.IMAGE}s`,
+      headers: { accept: 'application/json' }
+    }).then((res) => {
+      expect(res?.status, 'Check Image list').to.equal(200);
+      const images = res?.body?.data || [];
+
+      if (images.find((i: any) => i?.spec?.displayName === name)) {
+        return;
+      }
+
+      this.goToCreate();
+      this.setNameNsDescription(name, namespace);
+      this.setBasics({ url });
+      this.save();
+      this.checkState_without_size({ name, namespace });
+    });
+  }
+
   public exportImage(vmName: string, imageName: string, namespace: string) {
     volumes.goToList();
     this.search(vmName);

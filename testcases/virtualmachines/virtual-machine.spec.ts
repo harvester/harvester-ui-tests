@@ -12,6 +12,12 @@ const constants = new Constants();
 const namespaces = new NamespacePage();
 const imagePO = new ImagePage();
 
+// Ensure the base image from the cypress environment exists, so this spec can run on its own
+before(() => {
+  cy.login();
+  new ImagePage().ensureEnvImage();
+});
+
 describe('VM Form Validation', () => {
   beforeEach(() => {
     cy.login({ url: PageUrl.virtualMachine });
