@@ -21,7 +21,6 @@ before(() => {
     hostNodes = nodeList.map((node) => ({
       name: (node.id ?? node.metadata?.name) as string,
       customName: '',
-      disks: [{ name: '/dev/vda', devPath: '/dev/vda' }],
       witnessNode: false,
     }));
   });
@@ -91,46 +90,91 @@ describe('Check edit host', () => {
   })
 })
 
+/**
+ * 1. Find a host that has an additional, unprovisioned block device (and no Longhorn V2 additional disk yet)
+ * 2. Open the host edit page, go to the Storage tab, add that disk and select the "Longhorn V2 (CSI)" provisioner
+ * 3. Save and check the block device is provisioned
+ * 4. Open the host edit page again, remove only the Longhorn V2 disk and save
+ * 5. Check the block device is not provisioned anymore
+ * Skipped if no host has an additional unprovisioned disk.
+*/
 describe('Check Add disk', () => {
-  it.skip('Check Add disk', () => {
+  it('Check Add disk', function () {
     cy.login();
-    
-    const host = hostNodes[0];
-    const disk = host.disks![0]
-    
-    cy.visit(`/harvester/c/local/${HCI.HOST}/${host.name}?mode=edit`)
 
-    const diskTab = '#disk > a'
+    const V2 = 'Longhorn V2 (CSI)';
+    const diskTab = '[data-testid="btn-disk"]'
     const addDiskButton = '.button-dropdown'
     const diskOption = '.vs__dropdown-option'
-    const removeIcon = '.btn > .icon'
+    const diskRows = '[data-testid^="array-list-box"]'
+    // Only removable (non-default) disks render a remove button
+    const removeButton = '.remove button'
+    const blockDevicesUrl = `/v1/harvester/${HCI.BLOCK_DEVICE}s`
+    const editUrl = (hostName: string) => `/harvester/c/local/${HCI.HOST}/${hostName}?mode=edit`
 
-    cy.get(diskTab).click()
+    const isProvisioned = (bd: any) => !!(bd?.spec?.provision ?? bd?.spec?.fileSystem?.provisioned)
+    const v2Rows = () => cy.get(diskRows).filter((_, el) => (el as HTMLElement).innerText.includes(V2))
 
-    cy.contains(addDiskButton, 'Add Disk').click()
-    cy.contains(diskOption, `${disk.devPath}`).click()
+    cy.request({ url: blockDevicesUrl, headers: { Accept: 'application/json' } }).then((resp: Cypress.Response<any>) => {
+      const hostNames = hostNodes.map((h) => h.name);
+      const blockDevices: any[] = resp.body?.data || [];
+      const free = blockDevices.filter((bd) => hostNames.includes(bd?.spec?.nodeName) && !isProvisioned(bd) && bd?.status?.state === 'Active');
 
-    cy.intercept('PUT', `/v1/harvester/${HCI.BLOCK_DEVICE}s/longhorn-system/${disk.name}`).as('updateBD');
+      if (!free.length) {
+        cy.log('No additional unprovisioned block device found on any host, skipping');
+        return this.skip();
+      }
 
-    hosts.update(host.name)
+      const bd = free[0];
+      const hostName: string = bd.spec.nodeName;
+      const devPath: string = bd.spec.devPath;
+      const bdName: string = bd.metadata?.name ?? bd.id.split('/').pop();
+      const updateUrl = `${blockDevicesUrl}/longhorn-system/${bdName}`;
 
-    cy.wait('@updateBD').then(res => {
-      const spec = res.response?.body?.spec || {}
-      expect(spec?.fileSystem?.provisioned, 'Check provisioned').to.equal(true);
-    })
+      // Add the disk as Longhorn V2
+      cy.visit(editUrl(hostName))
+      cy.get(diskTab).click()
 
-    cy.visit(`/harvester/c/local/${HCI.HOST}/${host.name}?mode=edit`)
+      // Make sure removing "the V2 disk" later is unambiguous
+      cy.get(diskRows).then(($rows) => {
+        const existingV2 = $rows.toArray().filter((el) => el.innerText.includes(V2));
 
-    cy.get(diskTab).click()
-    cy.get(removeIcon).click()
+        if (existingV2.length) {
+          cy.log(`Host ${hostName} already has a Longhorn V2 disk, skipping`);
+          return this.skip();
+        }
+      })
 
-    cy.intercept('PUT', `/v1/harvester/${HCI.BLOCK_DEVICE}s/longhorn-system/${disk.name}`).as('updateBD');
+      cy.contains(addDiskButton, 'Add Disk').click()
+      cy.contains(diskOption, devPath).click()
 
-    hosts.update(host.name)
+      // The new row is the one whose name is the selected device path
+      const newRow = () => cy.get(diskRows).filter((_, el) => Array.from(el.querySelectorAll('input')).some((i) => i.value === devPath))
 
-    cy.wait('@updateBD').then(res => {
-      const spec = res.response?.body?.spec || {}
-      expect(spec?.fileSystem?.provisioned, 'Check provisioned').to.equal(false);
+      newRow().should('have.length', 1).within(() => {
+        cy.contains('.labeled-select', 'Provisioner').click()
+      })
+      cy.contains(diskOption, V2).click()
+      newRow().should('contain', V2)
+
+      cy.intercept('PUT', updateUrl).as('addBD');
+      hosts.update(hostName)
+      cy.wait('@addBD').then((res) => {
+        expect(res.response?.statusCode, 'Check add disk request').to.equal(200);
+        expect(isProvisioned(res.response?.body), 'Check provisioned').to.equal(true);
+      })
+
+      // Remove only the Longhorn V2 disk
+      cy.visit(editUrl(hostName))
+      cy.get(diskTab).click()
+      v2Rows().should('have.length', 1).find(removeButton).click()
+
+      cy.intercept('PUT', updateUrl).as('removeBD');
+      hosts.update(hostName)
+      cy.wait('@removeBD').then((res) => {
+        expect(res.response?.statusCode, 'Check remove disk request').to.equal(200);
+        expect(isProvisioned(res.response?.body), 'Check provisioned').to.equal(false);
+      })
     })
   })
 })
