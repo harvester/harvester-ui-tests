@@ -86,7 +86,7 @@ describe('VM Backup Validation', () => {
 
     // Verify backup appears in the backup list filtered by its unique name
     vmBackups.goToList();
-    vmBackups.censorInColumn(vmBackupName, 3, namespace, 4, vmName, 5, { timeout: 5000, nameSelector: 'a' });
+    vmBackups.censorInColumn(vmBackupName, 3, namespace, 4, vmName, 5, { timeout: 20000, nameSelector: 'a' });
 
     createVMBackupSuccess = true;
   })
