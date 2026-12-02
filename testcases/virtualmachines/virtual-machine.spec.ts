@@ -299,9 +299,9 @@ describe('Edit vm and insert ssh and check the ssh key is accepted for the login
 
     vms.save();
 
-    vms.censorInColumn(VM_NAME, 3, namespace, 4, 'Running', 2, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, namespace, 4, 'Running', 2, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
     // Wait for IP address show in table
-    vms.censorInColumn(VM_NAME, 3, namespace, 4, '.', 7, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, namespace, 4, '.', 7, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
 
     cy.contains('tr', VM_NAME)
       .wait(10000) // Wait for system ssh port ready
@@ -356,7 +356,7 @@ describe('All Namespace filtering in VM list', () => {
 
     // Check whether the namespace is displayed
     VmsPage.header.findNamespace(namespace);
-    vms.censorInColumn(VM_NAME, 3, namespace, 4, 'Running', 2, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, namespace, 4, 'Running', 2, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
 
     // tear down
     vms.deleteVMFromStore(`${namespace}/${VM_NAME}`);

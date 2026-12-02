@@ -183,12 +183,12 @@ describe('Create VM with vlan network', () => {
     vms.goToList();
 
     vms.censorInColumn(VM_NAME, 3, vmNetworkNamespace, 4, 'Running', 2, {
-      timeout: constants.timeout.maxTimeout,
+      timeout: constants.timeout.vmStartTimeout,
       nameSelector: '.name-console a',
     });
 
     vms.censorInColumn(VM_NAME, 3, vmNetworkNamespace, 4, '.', 7, {
-      timeout: constants.timeout.maxTimeout,
+      timeout: constants.timeout.vmStartTimeout,
       nameSelector: '.name-console a',
     });
   });
@@ -227,7 +227,7 @@ describe('Add a vlan network to existing VM', () => {
     vms.goToList();
 
     vms.censorInColumn(VM_NAME, 3, vmNetworkNamespace, 4, 'Running', 2, {
-      timeout: constants.timeout.maxTimeout,
+      timeout: constants.timeout.vmStartTimeout,
       nameSelector: '.name-console a',
     });
 
@@ -243,12 +243,12 @@ describe('Add a vlan network to existing VM', () => {
     vms.goToList();
 
     vms.censorInColumn(VM_NAME, 3, vmNetworkNamespace, 4, 'Running', 2, {
-      timeout: constants.timeout.maxTimeout,
+      timeout: constants.timeout.vmStartTimeout,
       nameSelector: '.name-console a',
     });
 
     vms.censorInColumn(VM_NAME, 3, vmNetworkNamespace, 4, '.', 7, {
-      timeout: constants.timeout.maxTimeout,
+      timeout: constants.timeout.vmStartTimeout,
       nameSelector: '.name-console a',
     });
   });
