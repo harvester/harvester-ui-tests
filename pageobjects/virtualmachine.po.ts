@@ -428,7 +428,7 @@ export class VmsPage extends CruResourcePo {
   }
 
   public checkState({ name = '', namespace = 'default', state = 'Running' }: { name?: string, namespace?: string, state?: string }) {
-    this.censorInColumn(name, 3, namespace, 4, state, 2, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    this.censorInColumn(name, 3, namespace, 4, state, 2, { timeout: state === 'Running' ? constants.timeout.vmStartTimeout : constants.timeout.maxTimeout, nameSelector: '.name-console a' });
   }
 
   public goToEdit(name: string) {
