@@ -82,7 +82,7 @@ describe("template with EFI", () => {
       // Validate VM are Running
       vmPO.censorInColumn(VMName, 3, namespace, 4, 'Running', 2, {
         nameSelector: '.name-console a',
-        timeout: constants.timeout.maxTimeout,
+        timeout: constants.timeout.vmStartTimeout,
       });
       // delete VM
       vmPO.deleteVMFromStore(`${namespace}/${VMName}`);

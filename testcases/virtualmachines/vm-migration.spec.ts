@@ -98,9 +98,9 @@ describe('VM Live Migration', () => {
     vms.goToList();
 
     // Check VM is running
-    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
     // Wait for IP address show in table
-    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, '.', 7, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, '.', 7, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
 
     // Check VM display IP address and ssh to the VM
     cy.contains('tr', VM_NAME)
@@ -145,13 +145,13 @@ describe('VM Live Migration', () => {
         cy.reload();
         // Check VM in migrating state
         vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Migrating', 2, {
-          timeout: constants.timeout.maxTimeout,
+          timeout: constants.timeout.migrationTimeout,
           nameSelector: '.name-console a'
         });
 
         // Check VM in running state
         vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, {
-          timeout: constants.timeout.maxTimeout,
+          timeout: constants.timeout.vmStartTimeout,
           nameSelector: '.name-console a'
         });
 
@@ -221,9 +221,9 @@ describe('VM Live Migration', () => {
     vms.goToList();
 
     // Check VM is running
-    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
     // Wait for IP address show in table
-    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, '.', 7, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, '.', 7, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
 
     // Check VM display IP address and ssh to the VM to create a test file
     cy.contains('tr', VM_NAME)
@@ -278,13 +278,13 @@ describe('VM Live Migration', () => {
         cy.reload();
         // Check VM in migrating state
         vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Migrating', 2, {
-          timeout: constants.timeout.maxTimeout,
+          timeout: constants.timeout.migrationTimeout,
           nameSelector: '.name-console a'
         });
 
         // Check VM in running state after migration
         vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, {
-          timeout: constants.timeout.maxTimeout,
+          timeout: constants.timeout.vmStartTimeout,
           nameSelector: '.name-console a'
         });
 
@@ -369,7 +369,7 @@ describe('VM Live Migration', () => {
     vms.goToList();
 
     // Check VM is running
-    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, { timeout: constants.timeout.maxTimeout, nameSelector: '.name-console a' });
+    vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Running', 2, { timeout: constants.timeout.vmStartTimeout, nameSelector: '.name-console a' });
     // Wait for IP address show in table  
     vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, '.', 7, { timeout: constants.timeout.uploadTimeout, nameSelector: '.name-console a' });
 
@@ -442,7 +442,7 @@ describe('VM Live Migration', () => {
         cy.reload();
         // Check VM in migrating state
         vms.censorInColumn(VM_NAME, 3, NAMESPACE, 4, 'Migrating', 2, {
-          timeout: constants.timeout.maxTimeout,
+          timeout: constants.timeout.migrationTimeout,
           nameSelector: '.name-console a'
         });
 
