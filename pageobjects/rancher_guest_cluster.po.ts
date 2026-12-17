@@ -107,7 +107,7 @@ export class rke_guest_clusterPage {
 
         cy.wait(1000).get(this.search).then(($search) => {
             cy.wrap($search).click().type(target);
-            cy.contains(target).parentsUntil('tbody', 'tr').find('td.col-badge-state-formatter').contains(valid ? expectation : 'Pending', { timeout: constants.timeout.provisionTimeout }).should('be.visible');
+            cy.contains(target).parentsUntil('tbody', 'tr').find('td.col-badge-state-formatter').contains(valid ? expectation : 'Active', { timeout: constants.timeout.provisionTimeout }).should('be.visible');
         });
 
     }

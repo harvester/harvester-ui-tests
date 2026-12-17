@@ -102,7 +102,7 @@ describe('Check Add disk', () => {
   it('Check Add disk', function () {
     cy.login();
 
-    const V2 = 'Longhorn V2 (CSI)';
+    const V2 = 'Longhorn V1 (CSI)';
     const diskTab = '[data-testid="btn-disk"]'
     const addDiskButton = '.button-dropdown'
     const diskOption = '.vs__dropdown-option'
@@ -113,7 +113,8 @@ describe('Check Add disk', () => {
     const editUrl = (hostName: string) => `/harvester/c/local/${HCI.HOST}/${hostName}?mode=edit`
 
     const isProvisioned = (bd: any) => !!(bd?.spec?.provision ?? bd?.spec?.fileSystem?.provisioned)
-    const v2Rows = () => cy.get(diskRows).filter((_, el) => (el as HTMLElement).innerText.includes(V2))
+    // The default disk shares the provisioner with the added one, so select the added disk by its remove button
+    const removableRows = () => cy.get(diskRows).filter((_, el) => !!el.querySelector(removeButton))
 
     cy.request({ url: blockDevicesUrl, headers: { Accept: 'application/json' } }).then((resp: Cypress.Response<any>) => {
       const hostNames = hostNodes.map((h) => h.name);
@@ -135,12 +136,12 @@ describe('Check Add disk', () => {
       cy.visit(editUrl(hostName))
       cy.get(diskTab).click()
 
-      // Make sure removing "the V2 disk" later is unambiguous
+      // Make sure removing "the added disk" later is unambiguous
       cy.get(diskRows).then(($rows) => {
-        const existingV2 = $rows.toArray().filter((el) => el.innerText.includes(V2));
+        const existingAdded = $rows.toArray().filter((el) => el.querySelector(removeButton));
 
-        if (existingV2.length) {
-          cy.log(`Host ${hostName} already has a Longhorn V2 disk, skipping`);
+        if (existingAdded.length) {
+          cy.log(`Host ${hostName} already has an added disk, skipping`);
           return this.skip();
         }
       })
@@ -167,7 +168,7 @@ describe('Check Add disk', () => {
       // Remove only the Longhorn V2 disk
       cy.visit(editUrl(hostName))
       cy.get(diskTab).click()
-      v2Rows().should('have.length', 1).find(removeButton).click()
+      removableRows().should('have.length', 1).find(removeButton).click()
 
       cy.intercept('PUT', updateUrl).as('removeBD');
       hosts.update(hostName)

@@ -32,8 +32,8 @@ export class EditYamlPage {
     public insertCustomName(customName:string) {
         const customNameAnnotation = `harvesterhci.io/host-custom-name: ${customName}`;
         // CodeMirror 6: click the end of an annotation line, then type a new auto-indented line
-        cy.get(this.yamlLine).should('have.length.greaterThan', 6);
-        cy.get(this.yamlLine).eq(5).click('right');
+        // the line before `finalizers:` is the last annotation entry
+        cy.contains(this.yamlLine, /^\s*finalizers:/).prev().click('right');
         cy.get(this.yamlContent).type(`{end}{enter}${customNameAnnotation}`, { delay: 0 });
         cy.get(this.yamlContent).should('contain.text', customNameAnnotation);
     }

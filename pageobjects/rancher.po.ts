@@ -103,7 +103,8 @@ export class rancherPage {
 
     private rke2Creation_page_createButton = '.cru-resource-footer > div > .role-primary';
 
-    private search: string = '.input-sm';
+    // Rancher v2.16+ replaced .input-sm with a contenteditable query box
+    private search: string = '.input-sm, [data-testid="table-views-query"]';
 
     private check_cluster_item = '.row-check';
     private delete_cluster_button = '#promptRemove';
@@ -129,7 +130,7 @@ export class rancherPage {
     public static isFirstTimeLogin(): Promise<boolean> {
         return new Promise((resolve, reject) => {
             // Use a regex to match both /setting? and /settings? URLs
-            const settingsUrlRegex = /\/v1\/management\.cattle\.io\.settings?\?exclude=metadata\.managedFields/;
+            const settingsUrlRegex = /\/v1\/management\.cattle\.io\.settings?\?(?:.*&)?exclude=metadata\.managedFields/;
 
             cy.intercept('GET', settingsUrlRegex).as('getFirstLogin')
                 .visit("/")
@@ -253,6 +254,13 @@ export class rancherPage {
     public add_local_cluster_repo(Repo_name: string, Repo_url: string, Repo_branch: string) {
         // Visit the local cluster repository page
         cy.visit(constants.rancher_apps_repositories + '/create');
+        cy.get(this.local_apps_repo_name).should('be.visible');
+        // Rancher v2.16+ shows a "Welcome to Rancher Community" modal that blocks the form
+        cy.get('body').then($body => {
+            if ($body.text().includes('Welcome to Rancher Community')) {
+                cy.contains('button', /^\s*Close\s*$/).click();
+            }
+        });
         cy.get(this.local_apps_repo_name).type(Repo_name);
         // Select the Git repository option (For Rancher v2.14.0 after)
         this.click_git_repository_card();
@@ -425,7 +433,8 @@ export class rancherPage {
     public checkState(target: string, valid: boolean = true) {
         cy.wait(1000).get(this.search).then(($search) => {
             cy.wrap($search).click().type(target);
-            cy.contains(target).parentsUntil('tbody', 'tr').find('td.col-badge-state-formatter').contains(valid ? 'Active' : 'Pending', { timeout: constants.timeout.provisionTimeout }).should('be.visible');
+            // Scope to table rows so the typed text in the query box (Rancher v2.16+) isn't matched
+            cy.contains('tbody tr', target).find('td.col-badge-state-formatter').contains(valid ? 'Active' : 'Pending', { timeout: constants.timeout.provisionTimeout }).should('be.visible');
         });
     }
 

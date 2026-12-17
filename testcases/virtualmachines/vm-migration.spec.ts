@@ -118,12 +118,8 @@ describe('VM Live Migration', () => {
       })
 
     // Get the original node name before migration
-    cy.contains('tr', VM_NAME)
-      .find('td')
-      .eq(7) // Node column
-      .invoke('text')
-      .then((nodeName) => {
-        const originalNode = nodeName.trim();
+    vms.getVmNodeName(VM_NAME)
+      .then((originalNode) => {
         cy.log(`VM is currently running on node: ${originalNode}`);
 
         // Pick a real node offered by the live cluster, not the VM's current node
@@ -251,12 +247,8 @@ describe('VM Live Migration', () => {
     vms.goToList();
 
     // Get the original node name before migration
-    cy.contains('tr', VM_NAME)
-      .find('td')
-      .eq(7) // Node column
-      .invoke('text')
-      .then((nodeName) => {
-        const originalNode = nodeName.trim();
+    vms.getVmNodeName(VM_NAME)
+      .then((originalNode) => {
         cy.log(`VM is currently running on node: ${originalNode}`);
 
         // Pick a real node offered by the live cluster, not the VM's current node
@@ -415,12 +407,8 @@ describe('VM Live Migration', () => {
     vms.goToList();
 
     // Get the original node name before migration
-    cy.contains('tr', VM_NAME)
-      .find('td')
-      .eq(7) // Node column
-      .invoke('text')
-      .then((nodeName) => {
-        const originalNode = nodeName.trim();
+    vms.getVmNodeName(VM_NAME)
+      .then((originalNode) => {
         cy.log(`VM is currently running on node: ${originalNode}`);
 
         // Pick a real node offered by the live cluster, not the VM's current node

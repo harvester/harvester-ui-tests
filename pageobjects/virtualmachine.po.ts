@@ -163,7 +163,7 @@ export class VmsPage extends CruResourcePo {
 
   clickVMBackupAction(name: string, backupName: string) {
     this.clickAction(name, 'Take Backup');
-    cy.get('.modal-container .card-title').find('h4').contains('Add Backup');
+    cy.get('.modal-container .card-title').contains('Add Backup');
 
     new LabeledInputPo('.modal-container .labeled-input', `:contains("Name")`).input(backupName)
     cy.get('.modal-container button').contains('Create').click();
@@ -300,7 +300,17 @@ export class VmsPage extends CruResourcePo {
         }
 
         networks.map((n, idx) => {
-          this.network().select({ option: n?.network, index: idx })
+          // The selected option is not listed in the dropdown (e.g. the default management network)
+          this.network().self().eq(idx).then(($select) => {
+            // Exact match on the name, ignoring any "namespace/" prefix, so "vlan1" never matches "vlan10"
+            const baseName = (s: string) => s.trim().split('/').pop();
+            const selected = baseName($select.find('.vs__selected').text());
+
+            if (n?.network && selected === baseName(n.network)) {
+              return;
+            }
+            this.network().select({ option: n?.network, index: idx });
+          });
         })
       })
     }
@@ -353,6 +363,22 @@ export class VmsPage extends CruResourcePo {
         expect(detailNode).to.eq(expectedNode);
       });
     });
+  }
+
+  /**
+   * Get the node a VM is running on from the list, retrying until the Node cell is populated
+   * (it renders empty right after the list is reloaded)
+   * @param vmName - The name of the virtual machine
+   */
+  public getVmNodeName(vmName: string): Cypress.Chainable<string> {
+    return cy.contains('tr', vmName)
+      .find('td')
+      .eq(7) // Node column
+      .should(($td) => {
+        expect($td.text().trim(), 'VM node name').to.not.be.empty;
+      })
+      .invoke('text')
+      .then((text) => text.trim());
   }
 
   /**
@@ -504,11 +530,18 @@ export class VmsPage extends CruResourcePo {
 
     cy.wrap(volumeIndexArray).each((index: number) => {
       cy.wait(2000);
-      cy.get('.info-box').eq(index).contains('Detach Volume').click();
-      cy.intercept('POST', `/v1/harvester/${this.realType}s/${namespace}/${vmName}*`).as('unplug');
-      cy.get('.modal-container .card-container').contains('Apply').click();
-      cy.wait('@unplug').then(res => {
-        expect(res.response?.statusCode, `${this.type} unplug Volume`).to.be.oneOf([200, 204]);
+      cy.get('.info-box').its('length').then((count: number) => {
+        cy.get('.info-box').eq(index).contains('Detach Volume').click();
+        cy.intercept('POST', `/v1/harvester/${this.realType}s/${namespace}/${vmName}*`).as('unplug');
+        cy.get('.modal-container .card-container').contains('Apply').click();
+        cy.wait('@unplug').then(res => {
+          expect(res.response?.statusCode, `${this.type} unplug Volume`).to.be.oneOf([200, 204]);
+        })
+        // The detail page does not refresh its volume list after a detach; reload so the
+        // detached volume drops out before the next one is picked by index
+        cy.reload();
+        cy.get('[data-testid="disks"]').click();
+        cy.get('.info-box').should('have.length', count - 1);
       })
     })
   }
