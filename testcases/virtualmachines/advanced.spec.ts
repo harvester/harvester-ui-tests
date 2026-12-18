@@ -40,7 +40,7 @@ describe('Create a new VM and add Enable USB tablet option', () => {
 
     vms.goToConfigDetail(VM_NAME);
 
-    vms.clickTab('advanced')
+    vms.clickTab('basics')
     vms.usbTablet().expectChecked()
 
     cy.intercept('GET', `/apis/kubevirt.io/v1/namespaces/*/virtualmachines/${VM_NAME}`).as('vmDetail');
@@ -129,7 +129,7 @@ describe("Verify Booting in EFI mode checkbox", () => {
 
     vms.goToConfigDetail(VM_NAME);
 
-    vms.clickTab('advanced')
+    vms.clickTab('basics')
     vms.efiEnabled().expectChecked()
 
     vms.deleteFromStore(`${NAMESPACE}/${VM_NAME}`)
